@@ -1,0 +1,81 @@
+Step-Audio2/
+│
+├── 🐳 Docker 配置
+│   ├── Dockerfile.stepaudio2          # 生产级 Docker 镜像
+│   ├── docker-compose.yml             # 容器编排配置
+│   └── .env.example                   # 环境变量模板
+│
+├── 🚀 启动脚本
+│   └── start.sh                       # 一键启动（自动选择 GPU）
+│
+├── 🎮 核心代码
+│   ├── gpu_manager.py                 # ⭐ GPU 智能管理器
+│   ├── api.py                         # RESTful API 服务
+│   ├── mcp_server.py                  # MCP 工具服务
+│   ├── run_service.py                 # 统一服务入口
+│   ├── stepaudio2.py                  # 主模型封装
+│   ├── token2wav.py                   # 语音合成模块
+│   └── utils.py                       # 工具函数
+│
+├── 🎨 UI 界面
+│   ├── ui_template.html               # ⭐ 现代化 Web UI
+│   ├── web_demo.py                    # Gradio UI
+│   └── web_demo_vllm.py               # vLLM 版 UI
+│
+├── 🧪 测试脚本
+│   ├── test_all.sh                    # 完整自动化测试
+│   └── test_api.sh                    # API 专项测试
+│
+├── 📚 用户文档（3 个）
+│   ├── QUICK_REFERENCE.md             # ⭐ 快速参考（最常用）
+│   ├── README_DOCKER_DEPLOYMENT.md    # Docker 版 README
+│   └── DEPLOYMENT_GUIDE.md            # 完整部署指南（最详细）
+│
+├── 📖 技术文档（3 个）
+│   ├── GPU_MANAGEMENT.md              # GPU 管理详解
+│   ├── MCP_GUIDE.md                   # MCP 使用指南
+│   └── PROJECT_SUMMARY.md             # 项目完成总结
+│
+├── 📋 管理文档（3 个）
+│   ├── VERIFICATION_CHECKLIST.md      # 验证清单
+│   ├── DELIVERY_REPORT.md             # 交付报告
+│   └── README_COMPLETION.md           # 完成总结（简洁版）
+│
+├── 📦 模型目录
+│   ├── Step-Audio-2-mini/             # 主模型
+│   ├── Step-Audio-2-mini-Base/        # 基础模型
+│   └── Step-Audio-2-mini-Think/       # 推理增强模型
+│
+├── 📁 工作目录
+│   ├── output/                        # 输出文件
+│   ├── logs/                          # 日志文件
+│   └── assets/                        # 资源文件
+│
+└── 📄 其他文件
+    ├── README.md                      # 原项目 README
+    ├── LICENSE                        # Apache 2.0 许可证
+    └── .gitignore                     # Git 忽略配置
+
+核心特性：
+  ⭐ GPU 智能管理（懒加载 + 即用即卸 + 快速恢复）
+  🌐 三种访问方式（Web UI + API + MCP）
+  🎨 现代化多语言 UI（英、简中、繁中、日）
+  🐳 生产就绪的 Docker 部署
+  🚀 自动选择最空闲 GPU
+  📚 完整文档系统（8 个文档）
+  🧪 自动化测试验证
+
+快速开始：
+  1. ./start.sh api
+  2. 访问 http://0.0.0.0:8000
+  3. 查看文档 cat QUICK_REFERENCE.md
+
+文档优先级：
+  1. QUICK_REFERENCE.md          ⭐⭐⭐ 快速上手
+  2. README_DOCKER_DEPLOYMENT.md ⭐⭐⭐ 项目介绍
+  3. DEPLOYMENT_GUIDE.md         ⭐⭐  详细部署
+  4. GPU_MANAGEMENT.md           ⭐⭐  GPU 管理
+  5. MCP_GUIDE.md                ⭐   MCP 使用
+  6. PROJECT_SUMMARY.md          ⭐   项目总结
+  7. VERIFICATION_CHECKLIST.md   -    验证清单
+  8. DELIVERY_REPORT.md          -    交付报告

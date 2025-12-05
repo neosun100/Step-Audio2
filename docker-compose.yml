@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  stepaudio2:
+    build:
+      context: .
+      dockerfile: Dockerfile.stepaudio2
+    image: stepaudio2:latest
+    container_name: stepaudio2
+
+    # GPU 配置
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-0}
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+      # 应用配置
+      - MODE=${MODE:-api}  # ui, api, mcp
+      - PORT=${PORT:-8000}
+      - UI_PORT=${UI_PORT:-7862}
+      - MCP_PORT=${MCP_PORT:-8001}
+
+      # GPU 管理配置
+      - GPU_IDLE_TIMEOUT=${GPU_IDLE_TIMEOUT:-600}  # 10分钟
+
+      # 模型配置
+      - MODEL_PATH=${MODEL_PATH:-Step-Audio-2-mini}
+      - PROMPT_WAV=${PROMPT_WAV:-assets/default_female.wav}
+      - CACHE_DIR=${CACHE_DIR:-/tmp/stepaudio2}
+
+      # 生成参数默认值
+      - MAX_NEW_TOKENS=${MAX_NEW_TOKENS:-4096}
+      - TEMPERATURE=${TEMPERATURE:-0.7}
+      - TOP_P=${TOP_P:-0.9}
+      - REPETITION_PENALTY=${REPETITION_PENALTY:-1.05}
+
+    # 端口映射到 0.0.0.0
+    ports:
+      - "${PORT:-8000}:8000"        # API 端口
+      - "${UI_PORT:-7862}:7862"      # UI 端口
+      - "${MCP_PORT:-8001}:8001"     # MCP 端口
+
+    # 挂载模型和数据
+    volumes:
+      - ./Step-Audio-2-mini:/app/Step-Audio-2-mini:ro  # 模型目录（只读）
+      - ./assets:/app/assets:ro                         # 资源目录（只读）
+      - ./output:/app/output                            # 输出目录
+      - ./logs:/app/logs                                # 日志目录
+      - /tmp/stepaudio2:/tmp/stepaudio2                 # 缓存目录
+
+    # 重启策略
+    restart: unless-stopped
+
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    # 资源限制（可选）
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '8'
+    #       memory: 32G
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+networks:
+  default:
+    driver: bridge

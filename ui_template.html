@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step-Audio 2 - Advanced Audio AI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --bg: #ffffff;
+            --surface: #f8fafc;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .logo { display: flex; align-items: center; gap: 15px; }
+        .logo h1 { font-size: 24px; font-weight: 700; }
+        .logo-icon { width: 40px; height: 40px; background: var(--primary); border-radius: 8px; }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        select, button {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        button:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        
+        .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+        
+        @media (max-width: 1024px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+        
+        .card h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+        
+        textarea { min-height: 100px; resize: vertical; }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border);
+            outline: none;
+        }
+        
+        .range-value {
+            display: inline-block;
+            min-width: 50px;
+            text-align: right;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover { border-color: var(--primary); background: var(--bg); }
+        .upload-area.dragover { border-color: var(--primary); background: var(--primary); opacity: 0.1; }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .progress {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transition: width 0.3s;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .status {
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .status.info { background: #dbeafe; color: #1e40af; }
+        .status.success { background: #d1fae5; color: #065f46; }
+        .status.error { background: #fee2e2; color: #991b1b; }
+        
+        .gpu-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        .gpu-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .gpu-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: blink 2s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .result-area {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--bg);
+            border-radius: 8px;
+            display: none;
+        }
+        
+        audio {
+            width: 100%;
+            margin: 15px 0;
+        }
+        
+        .accordion {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        
+        .accordion-header {
+            padding: 15px;
+            background: var(--bg);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+        
+        .accordion-content {
+            padding: 15px;
+            display: none;
+        }
+        
+        .accordion.active .accordion-content { display: block; }
+        .accordion-icon { transition: transform 0.3s; }
+        .accordion.active .accordion-icon { transform: rotate(180deg); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h1 data-i18n="title">Step-Audio 2</h1>
+            </div>
+            <div class="controls">
+                <select id="language">
+                    <option value="en">English</option>
+                    <option value="zh-CN">简体中文</option>
+                    <option value="zh-TW">繁體中文</option>
+                    <option value="ja">日本語</option>
+                </select>
+                <button id="theme-toggle">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="grid">
+            <!-- Left Panel: Parameters -->
+            <div>
+                <div class="card">
+                    <h2 data-i18n="parameters">Parameters</h2>
+                    
+                    <div class="gpu-status">
+                        <div class="gpu-indicator">
+                            <div class="gpu-dot"></div>
+                            <span data-i18n="gpu_status">GPU: Ready</span>
+                        </div>
+                        <button onclick="offloadGPU()" data-i18n="offload_gpu">Release</button>
+                    </div>
+
+                    <!-- Basic Parameters -->
+                    <div class="accordion active">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span data-i18n="basic_params">Basic Parameters</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="form-group">
+                                <label data-i18n="system_prompt">System Prompt</label>
+                                <textarea id="system_prompt">你的名字叫做小跃，是由阶跃星辰公司训练出来的语音大模型。请用默认女声与用户交流。</textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label data-i18n="max_tokens">Max Tokens: <span class="range-value" id="max_tokens_val">4096</span></label>
+                                <input type="range" id="max_tokens" min="256" max="8192" value="4096" step="256" oninput="updateValue(this)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Parameters -->
+                    <div class="accordion">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span data-i18n="advanced_params">Advanced Parameters</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="form-group">
+                                <label data-i18n="temperature">Temperature: <span class="range-value" id="temperature_val">0.7</span></label>
+                                <input type="range" id="temperature" min="0.1" max="1.0" value="0.7" step="0.1" oninput="updateValue(this)">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label data-i18n="top_p">Top-p: <span class="range-value" id="top_p_val">0.9</span></label>
+                                <input type="range" id="top_p" min="0.1" max="1.0" value="0.9" step="0.05" oninput="updateValue(this)">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label data-i18n="repetition_penalty">Repetition Penalty: <span class="range-value" id="repetition_penalty_val">1.05</span></label>
+                                <input type="range" id="repetition_penalty" min="1.0" max="1.5" value="1.05" step="0.05" oninput="updateValue(this)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GPU Management -->
+                    <div class="accordion">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span data-i18n="gpu_management">GPU Management</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="form-group">
+                                <label data-i18n="idle_timeout">Idle Timeout (minutes): <span class="range-value" id="idle_timeout_val">10</span></label>
+                                <input type="range" id="idle_timeout" min="1" max="60" value="10" step="1" oninput="updateValue(this)">
+                            </div>
+                            <button onclick="updateTimeout()" class="btn-primary" data-i18n="update_timeout">Update Timeout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Main Interface -->
+            <div>
+                <div class="card">
+                    <h2 data-i18n="main_interface">Audio Processing</h2>
+                    
+                    <div class="upload-area" id="upload-area">
+                        <input type="file" id="file-input" accept="audio/*" style="display: none;">
+                        <div>
+                            <p style="font-size: 48px; margin-bottom: 10px;">🎤</p>
+                            <p data-i18n="upload_hint">Click or drag audio file here</p>
+                            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 10px;" data-i18n="supported_formats">Supported: WAV, MP3, FLAC</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label data-i18n="text_input">Or enter text</label>
+                        <textarea id="text-input" placeholder="Enter your message..."></textarea>
+                    </div>
+
+                    <button class="btn-primary" id="process-btn" onclick="processInput()" data-i18n="process">Process</button>
+
+                    <div class="progress" id="progress">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+
+                    <div class="status" id="status"></div>
+
+                    <div class="result-area" id="result-area">
+                        <h3 data-i18n="result">Result</h3>
+                        <div id="result-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // i18n translations
+        const translations = {
+            'en': {
+                title: 'Step-Audio 2',
+                parameters: 'Parameters',
+                gpu_status: 'GPU: Ready',
+                offload_gpu: 'Release',
+                basic_params: 'Basic Parameters',
+                system_prompt: 'System Prompt',
+                max_tokens: 'Max Tokens',
+                advanced_params: 'Advanced Parameters',
+                temperature: 'Temperature',
+                top_p: 'Top-p',
+                repetition_penalty: 'Repetition Penalty',
+                gpu_management: 'GPU Management',
+                idle_timeout: 'Idle Timeout (minutes)',
+                update_timeout: 'Update Timeout',
+                main_interface: 'Audio Processing',
+                upload_hint: 'Click or drag audio file here',
+                supported_formats: 'Supported: WAV, MP3, FLAC',
+                text_input: 'Or enter text',
+                process: 'Process',
+                result: 'Result'
+            },
+            'zh-CN': {
+                title: 'Step-Audio 2',
+                parameters: '参数设置',
+                gpu_status: 'GPU: 就绪',
+                offload_gpu: '释放显存',
+                basic_params: '基础参数',
+                system_prompt: '系统提示词',
+                max_tokens: '最大生成长度',
+                advanced_params: '高级参数',
+                temperature: '温度',
+                top_p: 'Top-p 采样',
+                repetition_penalty: '重复惩罚',
+                gpu_management: 'GPU 管理',
+                idle_timeout: '空闲超时（分钟）',
+                update_timeout: '更新超时',
+                main_interface: '音频处理',
+                upload_hint: '点击或拖拽音频文件到此处',
+                supported_formats: '支持格式: WAV, MP3, FLAC',
+                text_input: '或输入文本',
+                process: '开始处理',
+                result: '处理结果'
+            },
+            'zh-TW': {
+                title: 'Step-Audio 2',
+                parameters: '參數設置',
+                gpu_status: 'GPU: 就緒',
+                offload_gpu: '釋放顯存',
+                basic_params: '基礎參數',
+                system_prompt: '系統提示詞',
+                max_tokens: '最大生成長度',
+                advanced_params: '高級參數',
+                temperature: '溫度',
+                top_p: 'Top-p 採樣',
+                repetition_penalty: '重複懲罰',
+                gpu_management: 'GPU 管理',
+                idle_timeout: '空閒超時（分鐘）',
+                update_timeout: '更新超時',
+                main_interface: '音頻處理',
+                upload_hint: '點擊或拖拽音頻文件到此處',
+                supported_formats: '支持格式: WAV, MP3, FLAC',
+                text_input: '或輸入文本',
+                process: '開始處理',
+                result: '處理結果'
+            },
+            'ja': {
+                title: 'Step-Audio 2',
+                parameters: 'パラメータ',
+                gpu_status: 'GPU: 準備完了',
+                offload_gpu: '解放',
+                basic_params: '基本パラメータ',
+                system_prompt: 'システムプロンプト',
+                max_tokens: '最大トークン数',
+                advanced_params: '詳細パラメータ',
+                temperature: '温度',
+                top_p: 'Top-p',
+                repetition_penalty: '繰り返しペナルティ',
+                gpu_management: 'GPU管理',
+                idle_timeout: 'アイドルタイムアウト（分）',
+                update_timeout: 'タイムアウト更新',
+                main_interface: '音声処理',
+                upload_hint: 'クリックまたは音声ファイルをドラッグ',
+                supported_formats: '対応形式: WAV, MP3, FLAC',
+                text_input: 'またはテキストを入力',
+                process: '処理開始',
+                result: '結果'
+            }
+        };
+
+        // Theme toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        themeToggle.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+
+        themeToggle.addEventListener('click', () => {
+            const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+        });
+
+        // Language switcher
+        const langSelect = document.getElementById('language');
+        const currentLang = localStorage.getItem('language') || 'zh-CN';
+        langSelect.value = currentLang;
+        updateLanguage(currentLang);
+
+        langSelect.addEventListener('change', (e) => {
+            const lang = e.target.value;
+            localStorage.setItem('language', lang);
+            updateLanguage(lang);
+        });
+
+        function updateLanguage(lang) {
+            const trans = translations[lang] || translations['en'];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (trans[key]) el.textContent = trans[key];
+            });
+        }
+
+        // Accordion
+        function toggleAccordion(header) {
+            header.parentElement.classList.toggle('active');
+        }
+
+        // Range value update
+        function updateValue(input) {
+            document.getElementById(input.id + '_val').textContent = input.value;
+        }
+
+        // File upload
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        let selectedFile = null;
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            selectedFile = e.target.files[0];
+            if (selectedFile) {
+                uploadArea.innerHTML = `<p>✅ ${selectedFile.name}</p>`;
+            }
+        });
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            selectedFile = e.dataTransfer.files[0];
+            if (selectedFile) {
+                uploadArea.innerHTML = `<p>✅ ${selectedFile.name}</p>`;
+            }
+        });
+
+        // Process input
+        async function processInput() {
+            const textInput = document.getElementById('text-input').value;
+            if (!selectedFile && !textInput) {
+                showStatus('Please upload audio or enter text', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            if (selectedFile) formData.append('file', selectedFile);
+            if (textInput) formData.append('text', textInput);
+            
+            formData.append('system_prompt', document.getElementById('system_prompt').value);
+            formData.append('max_new_tokens', document.getElementById('max_tokens').value);
+            formData.append('temperature', document.getElementById('temperature').value);
+            formData.append('top_p', document.getElementById('top_p').value);
+            formData.append('repetition_penalty', document.getElementById('repetition_penalty').value);
+
+            document.getElementById('process-btn').disabled = true;
+            document.getElementById('progress').style.display = 'block';
+            showStatus('Processing...', 'info');
+
+            try {
+                const response = await fetch('/api/process', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    showStatus('Processing completed!', 'success');
+                    displayResult(result);
+                } else {
+                    showStatus('Error: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            } finally {
+                document.getElementById('process-btn').disabled = false;
+                document.getElementById('progress').style.display = 'none';
+            }
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status ' + type;
+            status.style.display = 'block';
+        }
+
+        function displayResult(result) {
+            const resultArea = document.getElementById('result-area');
+            const resultContent = document.getElementById('result-content');
+            
+            let html = '';
+            if (result.text) html += `<p><strong>Text:</strong> ${result.text}</p>`;
+            if (result.audio_url) html += `<audio controls src="${result.audio_url}"></audio>`;
+            
+            resultContent.innerHTML = html;
+            resultArea.style.display = 'block';
+        }
+
+        async function offloadGPU() {
+            try {
+                const response = await fetch('/gpu/offload', { method: 'POST' });
+                const result = await response.json();
+                showStatus('GPU memory released', 'success');
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function updateTimeout() {
+            const timeout = document.getElementById('idle_timeout').value * 60;
+            try {
+                const response = await fetch('/gpu/timeout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ timeout })
+                });
+                const result = await response.json();
+                showStatus('Timeout updated', 'success');
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Auto-update GPU status
+        setInterval(async () => {
+            try {
+                const response = await fetch('/gpu/status');
+                const status = await response.json();
+                const indicator = document.querySelector('.gpu-indicator span');
+                indicator.textContent = `GPU: ${status.location || 'Ready'} (${status.memory_used || 0}MB)`;
+            } catch (error) {
+                console.error('Failed to update GPU status:', error);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

@@ -1,9 +1,77 @@
-__pycache__
-*.wav
-!assets/*.wav
-*.txt
-*.pcm
-*.whl
-Step-Audio-2-mini
-Step-Audio-2-mini-Base
-Step-Audio-2-mini-Think
+# Python
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.Python
+venv/
+env/
+ENV/
+
+# Logs
+*.log
+logs/*.log
+*.log.*
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Model files (too large for git)
+*.safetensors
+*.bin
+*.pt
+*.onnx
+*.pth
+Step-Audio-2-mini/model*.safetensors
+Step-Audio-2-mini-Base/model*.safetensors
+Step-Audio-2-mini-Think/model*.safetensors
+
+# Output and cache
+output/*.wav
+output/*.mp3
+cache/
+tmp/
+temp/
+/tmp/stepaudio2/
+*.tmp
+
+# Docker
+.dockerignore
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Git LFS
+.git/lfs/
